@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Templet Link Generator</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Google Font: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    }
+                }
+            }
+        };
+    </script>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-50 text-slate-900">
+
+    <!-- Toast Notification -->
+    <div id="toast" class="hidden fixed bottom-5 right-5 z-50 flex items-center gap-2 bg-slate-900 text-white px-4 py-2.5 rounded-xl shadow-lg text-xs font-medium">
+        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+        <span id="toast-msg">Copied!</span>
+    </div>
+
+    <!-- Header -->
+    <header class="bg-white/90 backdrop-blur-md border-b border-slate-200 sticky top-0 z-30">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-slate-900 to-teal-800 text-white flex items-center justify-center shadow-sm">
+                    <i data-lucide="mail-check" class="w-4 h-4"></i>
+                </span>
+                <div>
+                    <h1 class="text-base font-bold tracking-tight text-slate-900">Image Link Generator</h1>
+                    <p class="text-[11px] text-slate-500">Professional HTML Email Template Studio</p>
+                </div>
+            </div>
+            <button type="button" onclick="loadSample()" class="text-xs font-semibold text-white bg-slate-900 hover:bg-slate-800 px-3.5 py-2 rounded-lg transition-colors shadow-xs">
+                Load Sample
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-8 space-y-6">
+
+        <!-- Input Card -->
+        <section class="bg-white border border-slate-200/90 rounded-2xl p-6 shadow-sm space-y-5">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <div>
+                    <h2 class="text-sm font-bold text-slate-900">1. Campaign Links &amp; Compliance</h2>
+                    <p class="text-[11px] text-slate-500 mt-0.5">Configure your image, product destination, CTA, and optional unsubscribe footer.</p>
+                </div>
+                <span class="text-[10px] font-semibold uppercase tracking-wider text-teal-700 bg-teal-50 border border-teal-200 px-2.5 py-1 rounded-full">Auto-Sync</span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <div class="flex items-center justify-between mb-1.5">
+                        <label for="image-url" class="block text-xs font-semibold text-slate-700">Primary Image Link (URL)</label>
+                        <button type="button" onclick="addExtraImage()" class="inline-flex items-center gap-1 text-[11px] font-semibold text-teal-700 hover:text-teal-900 bg-teal-50 hover:bg-teal-100 border border-teal-200 px-2 py-0.5 rounded-md transition-colors">
+                            <i data-lucide="plus" class="w-3 h-3"></i>
+                            <span>Add Image</span>
+                        </button>
+                    </div>
+                    <input type="url" id="image-url" oninput="generateTemplates()" placeholder="https://example.com/your-banner.jpg"
+                        class="w-full bg-slate-50/70 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-600/20 focus:border-teal-600 transition-colors">
+                </div>
+                <div>
+                    <label for="offer-url" class="block text-xs font-semibold text-slate-700 mb-1.5">Offer / Product Link (URL)</label>
+                    <input type="url" id="offer-url" oninput="generateTemplates()" placeholder="https://your-product-link.com"
+                        class="w-full bg-slate-50/70 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-600/20 focus:border-teal-600 transition-colors">
+                </div>
+            </div>
+
+            <!-- Extra Images Container + Arrangement Selector -->
+            <div id="extra-images-section" class="hidden space-y-2.5 pt-2 border-t border-slate-100">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span class="text-xs font-semibold text-slate-700">Additional Images</span>
+                    <div class="flex items-center gap-2">
+                        <label for="extra-img-layout" class="text-[11px] font-medium text-slate-500">Arrange as:</label>
+                        <select id="extra-img-layout" onchange="generateTemplates()" class="bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1 text-xs font-semibold text-slate-800 focus:outline-none">
+                            <option value="stack">Stacked Vertically</option>
+                            <option value="grid2">2-Column Grid</option>
+                            <option value="grid3">3-Column Grid</option>
+                        </select>
+                    </div>
+                </div>
+                <div id="extra-images-list" class="space-y-2"></div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label for="alt-text" class="block text-xs font-semibold text-slate-700 mb-1.5">Headline / Alt Text <span class="text-slate-400 font-normal">(optional)</span></label>
+                    <input type="text" id="alt-text" oninput="generateTemplates()" placeholder="Exclusive Limited-Time Offer"
+                        class="w-full bg-slate-50/70 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-600/20 focus:border-teal-600 transition-colors">
+                </div>
+                <div>
+                    <label for="btn-text" class="block text-xs font-semibold text-slate-700 mb-1.5">Button Text <span class="text-slate-400 font-normal">(optional)</span></label>
+                    <input type="text" id="btn-text" oninput="generateTemplates()" placeholder="Claim Offer Now"
+                        class="w-full bg-slate-50/70 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-600/20 focus:border-teal-600 transition-colors">
+                </div>
+            </div>
+
+            <!-- Unsubscribe Link Input -->
+            <div>
+                <label for="unsub-url" class="block text-xs font-semibold text-slate-700 mb-1.5">Unsubscribe Link (URL) <span class="text-slate-400 font-normal">(optional — adds clean footer automatically)</span></label>
+                <input type="url" id="unsub-url" oninput="generateTemplates()" placeholder="https://yourdomain.com/unsubscribe?id={{uid}}"
+                    class="w-full bg-slate-50/70 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-600/20 focus:border-teal-600 transition-colors">
+            </div>
+        </section>
+
+        <!-- Template Style Tabs + Output -->
+        <section class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <h2 class="text-sm font-bold text-slate-900">2. Choose From <span id="total-combos-badge" class="text-teal-700">1,200+</span> Email Template Designs</h2>
+                    <p class="text-[11px] text-slate-500 mt-0.5">Design <span id="current-design-num" class="font-semibold text-slate-900">#1</span> &mdash; Mix layouts, color themes, button styles, and badges automatically.</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" onclick="prevDesign()" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition-colors" title="Previous Design">&larr;</button>
+                    <button type="button" onclick="nextDesign()" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition-colors" title="Next Design">&rarr;</button>
+                    <button type="button" onclick="randomDesign()" class="inline-flex items-center gap-1.5 bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition-colors">
+                        <i data-lucide="shuffle" class="w-3.5 h-3.5"></i>
+                        <span>Randomize</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Combinator Controls (Generates 2,400+ Unique Designs) -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-slate-50 border border-slate-200 rounded-xl p-3">
+                <div>
+                    <label for="opt-layout" class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Layout (10)</label>
+                    <select id="opt-layout" onchange="onDesignControlChange()" class="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-800 focus:outline-none">
+                        <option value="0">Full Clickable Card</option>
+                        <option value="1">Clickable Image Only</option>
+                        <option value="2">Image + Button Split</option>
+                        <option value="3">Bold Banner Header</option>
+                        <option value="4">Minimalist Clean Box</option>
+                        <option value="5">Split Hero (Image Left)</option>
+                        <option value="6">Newsletter Digest</option>
+                        <option value="7">Coupon / Promo Ticket</option>
+                        <option value="8">Feature Spotlight (3-Points)</option>
+                        <option value="9">Executive Announcement</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="opt-theme" class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Color Theme (8)</label>
+                    <select id="opt-theme" onchange="onDesignControlChange()" class="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-800 focus:outline-none">
+                        <option value="0">Midnight Slate</option>
+                        <option value="1">Emerald Teal</option>
+                        <option value="2">Royal Indigo</option>
+                        <option value="3">Crimson Rose</option>
+                        <option value="4">Sunset Amber</option>
+                        <option value="5">Ocean Sky</option>
+                        <option value="6">Obsidian Dark</option>
+                        <option value="7">Forest Green</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="opt-btn" class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Button Style (6)</label>
+                    <select id="opt-btn" onchange="onDesignControlChange()" class="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-800 focus:outline-none">
+                        <option value="0">Solid Rounded</option>
+                        <option value="1">Full Pill</option>
+                        <option value="2">Outline Border</option>
+                        <option value="3">Sharp Square</option>
+                        <option value="4">Full Width CTA</option>
+                        <option value="5">Soft Shadow Pill</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="opt-badge" class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Badge &amp; Border (5)</label>
+                    <select id="opt-badge" onchange="onDesignControlChange()" class="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-800 focus:outline-none">
+                        <option value="0">Limited Time Offer</option>
+                        <option value="1">Exclusive Deal</option>
+                        <option value="2">Flash Sale &bull; Today</option>
+                        <option value="3">VIP Access</option>
+                        <option value="4">No Badge (Clean)</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Live Preview -->
+            <div>
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Live Preview (Click to test link)</span>
+                    <button type="button" onclick="openEmailPreviewModal()" class="inline-flex items-center gap-1.5 bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition-colors shadow-xs">
+                        <i data-lucide="mail-open" class="w-3.5 h-3.5"></i>
+                        <span>Preview as Email</span>
+                    </button>
+                </div>
+                <div id="live-preview" class="bg-slate-100 border border-dashed border-slate-300 rounded-xl p-5 min-h-[160px] flex items-center justify-center">
+                    <p class="text-xs text-slate-500">Enter an Image Link and Offer Link above to preview your template.</p>
+                </div>
+            </div>
+
+            <!-- Generated HTML Code -->
+            <div>
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Generated HTML Code</span>
+                    <button type="button" onclick="copyCode()" class="inline-flex items-center gap-1.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold px-3.5 py-1.5 rounded-lg transition-colors">
+                        <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                        <span>Copy HTML</span>
+                    </button>
+                </div>
+                <textarea id="generated-code" rows="8" readonly
+                    class="w-full bg-slate-900 text-emerald-300 font-mono text-xs rounded-xl p-4 focus:outline-none leading-relaxed"></textarea>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 mt-auto">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 py-4 text-center text-xs text-slate-400">
+            Image Link Generator &mdash; Paste your links, preview, and copy clean HTML email templates.
+        </div>
+    </footer>
+
+    <!-- Full Email Client Preview Modal -->
+    <div id="email-preview-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
+        <div class="bg-white border border-slate-200 rounded-2xl shadow-2xl w-full max-w-3xl max-h-[90vh] flex flex-col overflow-hidden">
+            <!-- Modal Top Bar -->
+            <div class="px-5 py-3.5 bg-slate-900 text-white flex items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5">
+                    <i data-lucide="mail-open" class="w-4 h-4 text-emerald-400"></i>
+                    <span class="text-sm font-semibold tracking-tight">Email Client Preview</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <div class="inline-flex items-center bg-slate-800 p-0.5 rounded-lg border border-slate-700 text-[11px] font-semibold">
+                        <button type="button" id="ep-mode-desktop" onclick="setEmailPreviewWidth('desktop')" class="px-2.5 py-1 rounded-md bg-white text-slate-900 transition-all">Desktop</button>
+                        <button type="button" id="ep-mode-mobile" onclick="setEmailPreviewWidth('mobile')" class="px-2.5 py-1 rounded-md text-slate-300 hover:text-white transition-all">Mobile</button>
+                    </div>
+                    <button type="button" onclick="closeEmailPreviewModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors" aria-label="Close email preview">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Simulated Email Header -->
+            <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 space-y-2.5">
+                <h3 id="ep-subject" class="text-base font-bold text-slate-900">Limited-Time Offer</h3>
+                <div class="flex items-center justify-between gap-3 flex-wrap">
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-9 h-9 rounded-full bg-gradient-to-br from-slate-900 to-teal-700 text-white font-bold text-xs flex items-center justify-center shrink-0">AX</span>
+                        <div class="leading-tight">
+                            <div class="text-xs font-semibold text-slate-900">Your Brand <span class="font-normal text-slate-500">&lt;newsletter@yourdomain.com&gt;</span></div>
+                            <div class="text-[11px] text-slate-500">To: recipient@example.com</div>
+                        </div>
+                    </div>
+                    <span class="text-[11px] text-slate-400 font-medium">Just now &bull; Inbox</span>
+                </div>
+            </div>
+
+            <!-- Simulated Email Body Viewport -->
+            <div class="flex-1 overflow-y-auto bg-slate-200/70 p-4 sm:p-6 flex justify-center">
+                <div id="ep-canvas" class="w-full max-w-[640px] bg-white rounded-xl border border-slate-200 shadow-sm p-4 sm:p-6 transition-all duration-200">
+                    <!-- Rendered email template injected here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const THEMES = [
+            { name: 'Midnight Slate', bg: '#ffffff', text: '#0f172a', muted: '#475569', accent: '#0f172a', accentText: '#ffffff', border: '#e2e8f0', badgeBg: '#f1f5f9', badgeText: '#0f172a' },
+            { name: 'Emerald Teal',   bg: '#ffffff', text: '#0f172a', muted: '#475569', accent: '#0f766e', accentText: '#ffffff', border: '#ccfbf1', badgeBg: '#ccfbf1', badgeText: '#115e59' },
+            { name: 'Royal Indigo',   bg: '#ffffff', text: '#1e1b4b', muted: '#475569', accent: '#4338ca', accentText: '#ffffff', border: '#e0e7ff', badgeBg: '#e0e7ff', badgeText: '#3730a3' },
+            { name: 'Crimson Rose',   bg: '#ffffff', text: '#0f172a', muted: '#475569', accent: '#be123c', accentText: '#ffffff', border: '#ffe4e6', badgeBg: '#ffe4e6', badgeText: '#9f1239' },
+            { name: 'Sunset Amber',   bg: '#fffbeb', text: '#451a03', muted: '#78350f', accent: '#d97706', accentText: '#ffffff', border: '#fde68a', badgeBg: '#fef3c7', badgeText: '#92400e' },
+            { name: 'Ocean Sky',      bg: '#f0f9ff', text: '#0c4a6e', muted: '#334155', accent: '#0284c7', accentText: '#ffffff', border: '#bae6fd', badgeBg: '#e0f2fe', badgeText: '#075985' },
+            { name: 'Obsidian Dark',  bg: '#0f172a', text: '#f8fafc', muted: '#cbd5e1', accent: '#10b981', accentText: '#052e16', border: '#334155', badgeBg: '#1e293b', badgeText: '#34d399' },
+            { name: 'Forest Green',   bg: '#f0fdf4', text: '#14532d', muted: '#334155', accent: '#15803d', accentText: '#ffffff', border: '#bbf7d0', badgeBg: '#dcfce7', badgeText: '#166534' }
+        ];
+
+        const BADGES = [
+            'LIMITED TIME OFFER',
+            'EXCLUSIVE DEAL',
+            'FLASH SALE &bull; TODAY',
+            'VIP ACCESS',
+            ''
+        ];
+
+        const TOTAL_LAYOUTS = 10;
+        const TOTAL_THEMES = THEMES.length; // 8
+        const TOTAL_BTNS = 6;
+        const TOTAL_BADGES = BADGES.length; // 5
+        const TOTAL_DESIGNS = TOTAL_LAYOUTS * TOTAL_THEMES * TOTAL_BTNS * TOTAL_BADGES; // 2,400 unique designs
+
+        let extraImages = [];
+
+        function addExtraImage(url = '', link = '') {
+            extraImages.push({ id: Date.now() + Math.floor(Math.random() * 1000), url, link });
+            renderExtraImagesUI();
+            generateTemplates();
+        }
+
+        function removeExtraImage(id) {
+            extraImages = extraImages.filter(img => img.id !== id);
+            renderExtraImagesUI();
+            generateTemplates();
+        }
+
+        function updateExtraImage(id, field, value) {
+            const item = extraImages.find(img => img.id === id);
+            if (!item) return;
+            item[field] = value;
+            generateTemplates();
+        }
+
+        function renderExtraImagesUI() {
+            const section = document.getElementById('extra-images-section');
+            const list = document.getElementById('extra-images-list');
+            if (!section || !list) return;
+
+            if (extraImages.length === 0) {
+                section.classList.add('hidden');
+                list.innerHTML = '';
+                return;
+            }
+            section.classList.remove('hidden');
+            list.innerHTML = extraImages.map((img, i) => `
+                <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl p-2">
+                    <span class="text-[10px] font-bold text-slate-400 uppercase px-1.5 shrink-0">#${i + 2}</span>
+                    <input type="url" value="${escapeAttr(img.url)}" oninput="updateExtraImage(${img.id}, 'url', this.value)"
+                        placeholder="Image URL (https://...)"
+                        class="flex-1 bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-600/20 focus:border-teal-600">
+                    <input type="url" value="${escapeAttr(img.link)}" oninput="updateExtraImage(${img.id}, 'link', this.value)"
+                        placeholder="Custom Offer Link (optional)"
+                        class="flex-1 bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-600/20 focus:border-teal-600">
+                    <button type="button" onclick="removeExtraImage(${img.id})" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors shrink-0 self-end sm:self-center" title="Remove image">
+                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                    </button>
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        function buildImagesBlock(primaryImg, safeOffer, safeAlt, t) {
+            const extras = extraImages.filter(i => i.url.trim() !== '');
+            if (extras.length === 0) {
+                return `<img src="${primaryImg}" alt="${safeAlt}" style="width:100%; height:auto; display:block; border:0;">`;
+            }
+
+            const mode = document.getElementById('extra-img-layout')?.value || 'stack';
+            const allImgs = [
+                { url: primaryImg, link: safeOffer },
+                ...extras.map(e => ({ url: escapeAttr(e.url.trim()), link: escapeAttr(e.link.trim() || safeOffer) }))
+            ];
+
+            if (mode === 'grid2' || mode === 'grid3') {
+                const cols = mode === 'grid3' ? 3 : 2;
+                const colWidth = Math.floor(100 / cols);
+                let rowsHtml = '';
+                for (let i = 0; i < allImgs.length; i += cols) {
+                    const slice = allImgs.slice(i, i + cols);
+                    rowsHtml += '<tr>' + slice.map(item => `
+      <td width="${colWidth}%" valign="top" style="padding:4px;">
+        <a href="${item.link}" target="_blank" style="display:block; text-decoration:none;">
+          <img src="${item.url}" alt="${safeAlt}" style="width:100%; height:auto; display:block; border:0; border-radius:6px;">
+        </a>
+      </td>`).join('') + '</tr>';
+                }
+                return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="padding:4px;">${rowsHtml}</table>`;
+            }
+
+            // Default: Stacked Vertically
+            return allImgs.map((item, idx) =>
+                `<a href="${item.link}" target="_blank" style="display:block; text-decoration:none;${idx > 0 ? ' margin-top:8px;' : ''}">
+      <img src="${item.url}" alt="${safeAlt}" style="width:100%; height:auto; display:block; border:0;">
+    </a>`
+            ).join('\n    ');
+        }
+
+        function escapeAttr(str) {
+            return str.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        }
+
+        function getDesignIndices() {
+            return {
+                layout: parseInt(document.getElementById('opt-layout').value, 10) || 0,
+                theme: parseInt(document.getElementById('opt-theme').value, 10) || 0,
+                btn: parseInt(document.getElementById('opt-btn').value, 10) || 0,
+                badge: parseInt(document.getElementById('opt-badge').value, 10) || 0
+            };
+        }
+
+        function setDesignIndices(idx) {
+            document.getElementById('opt-layout').value = idx.layout;
+            document.getElementById('opt-theme').value = idx.theme;
+            document.getElementById('opt-btn').value = idx.btn;
+            document.getElementById('opt-badge').value = idx.badge;
+            updateDesignNumber();
+            generateTemplates();
+        }
+
+        function getLinearIndex(idx) {
+            return (((idx.layout * TOTAL_THEMES + idx.theme) * TOTAL_BTNS + idx.btn) * TOTAL_BADGES) + idx.badge;
+        }
+
+        function fromLinearIndex(num) {
+            const n = ((num % TOTAL_DESIGNS) + TOTAL_DESIGNS) % TOTAL_DESIGNS;
+            const badge = n % TOTAL_BADGES;
+            const r1 = Math.floor(n / TOTAL_BADGES);
+            const btn = r1 % TOTAL_BTNS;
+            const r2 = Math.floor(r1 / TOTAL_BTNS);
+            const theme = r2 % TOTAL_THEMES;
+            const layout = Math.floor(r2 / TOTAL_THEMES);
+            return { layout, theme, btn, badge };
+        }
+
+        function updateDesignNumber() {
+            const num = getLinearIndex(getDesignIndices()) + 1;
+            const numEl = document.getElementById('current-design-num');
+            const totalEl = document.getElementById('total-combos-badge');
+            if (numEl) numEl.textContent = `#${num.toLocaleString()} / ${TOTAL_DESIGNS.toLocaleString()}`;
+            if (totalEl) totalEl.textContent = TOTAL_DESIGNS.toLocaleString();
+        }
+
+        function onDesignControlChange() {
+            updateDesignNumber();
+            generateTemplates();
+        }
+
+        function nextDesign() {
+            setDesignIndices(fromLinearIndex(getLinearIndex(getDesignIndices()) + 1));
+        }
+
+        function prevDesign() {
+            setDesignIndices(fromLinearIndex(getLinearIndex(getDesignIndices()) - 1));
+        }
+
+        function randomDesign() {
+            const rand = Math.floor(Math.random() * TOTAL_DESIGNS);
+            setDesignIndices(fromLinearIndex(rand));
+            showToast(`Loaded Design #${(rand + 1).toLocaleString()}`);
+        }
+
+        function buildButtonStyle(btnIdx, t) {
+            switch (btnIdx) {
+                case 1: // Full Pill
+                    return `display:inline-block; background:${t.accent}; color:${t.accentText}; padding:12px 32px; border-radius:9999px; font-weight:bold; font-size:14px; text-decoration:none;`;
+                case 2: // Outline Border
+                    return `display:inline-block; background:transparent; color:${t.accent}; border:2px solid ${t.accent}; padding:10px 28px; border-radius:8px; font-weight:bold; font-size:14px; text-decoration:none;`;
+                case 3: // Sharp Square
+                    return `display:inline-block; background:${t.accent}; color:${t.accentText}; padding:12px 28px; border-radius:0px; font-weight:bold; font-size:14px; letter-spacing:0.04em; text-transform:uppercase; text-decoration:none;`;
+                case 4: // Full Width CTA
+                    return `display:block; width:100%; box-sizing:border-box; text-align:center; background:${t.accent}; color:${t.accentText}; padding:14px 20px; border-radius:8px; font-weight:bold; font-size:15px; text-decoration:none;`;
+                case 5: // Soft Shadow Pill
+                    return `display:inline-block; background:${t.accent}; color:${t.accentText}; padding:12px 32px; border-radius:9999px; font-weight:bold; font-size:14px; box-shadow:0 6px 16px rgba(15,23,42,0.18); text-decoration:none;`;
+                default: // Solid Rounded
+                    return `display:inline-block; background:${t.accent}; color:${t.accentText}; padding:12px 28px; border-radius:8px; font-weight:bold; font-size:14px; text-decoration:none;`;
+            }
+        }
+
+        function generateTemplates() {
+            const imgUrl = document.getElementById('image-url')?.value.trim() || 'https://placehold.co/600x260/0f172a/10b981?text=Your+Image+Banner';
+            const offerUrl = document.getElementById('offer-url')?.value.trim() || 'https://example.com/your-product-link';
+            const altText = document.getElementById('alt-text')?.value.trim() || 'Limited-Time Offer';
+            const btnText = document.getElementById('btn-text')?.value.trim() || 'Claim Offer Now';
+            const unsubUrl = document.getElementById('unsub-url')?.value.trim() || '';
+
+            const safeImg = escapeAttr(imgUrl);
+            const safeOffer = escapeAttr(offerUrl);
+            const safeAlt = escapeAttr(altText);
+            const safeBtn = escapeAttr(btnText);
+
+            const idx = getDesignIndices();
+            const t = THEMES[idx.theme] || THEMES[0];
+            const imagesBlock = buildImagesBlock(safeImg, safeOffer, safeAlt, t);
+            const badgeText = BADGES[idx.badge] || '';
+            const btnStyle = buildButtonStyle(idx.btn, t);
+
+            const badgeHtml = badgeText
+                ? `<div style="display:inline-block; margin-bottom:10px; padding:4px 10px; border-radius:9999px; background:${t.badgeBg}; color:${t.badgeText}; font-size:10px; font-weight:bold; letter-spacing:0.08em; text-transform:uppercase;">${badgeText}</div>`
+                : '';
+
+            const unsubFooter = unsubUrl
+                ? `\n<div style="max-width:580px; margin:14px auto 0; text-align:center; font-family:Arial,sans-serif; font-size:11px; color:#64748b; line-height:1.5;">
+  You are receiving this email because you subscribed to updates. If you no longer wish to receive these emails, you may
+  <a href="${escapeAttr(unsubUrl)}" target="_blank" style="color:#475569; text-decoration:underline;">unsubscribe here</a>.
+</div>`
+                : '';
+
+            let html = '';
+
+            if (idx.layout === 0) {
+                html = `<a href="${safeOffer}" target="_blank" style="text-decoration:none; color:inherit; display:block; max-width:560px; margin:0 auto;">
+  <div style="background:${t.bg}; border:1px solid ${t.border}; border-radius:12px; overflow:hidden; font-family:Arial,sans-serif; text-align:center;">
+    ${imagesBlock}
+    <div style="padding:24px;">
+      ${badgeHtml}
+      <h2 style="margin:0 0 10px; font-size:21px; color:${t.text};">${safeAlt}</h2>
+      <p style="margin:0 0 18px; font-size:14px; line-height:1.5; color:${t.muted};">Click anywhere on this card, the banner image, or the button below to view the offer.</p>
+      <span style="${btnStyle}">${safeBtn} &rarr;</span>
+    </div>
+  </div>
+</a>`;
+            } else if (idx.layout === 1) {
+                html = `<div style="max-width:560px; margin:0 auto; text-align:center;">
+  <a href="${safeOffer}" target="_blank" style="display:block; text-decoration:none;">
+    ${imagesBlock}
+  </a>
+</div>`;
+            } else if (idx.layout === 2) {
+                html = `<div style="max-width:560px; margin:0 auto; background:${t.bg}; border:1px solid ${t.border}; border-radius:12px; overflow:hidden; font-family:Arial,sans-serif; text-align:center;">
+  <a href="${safeOffer}" target="_blank" style="display:block; text-decoration:none;">
+    ${imagesBlock}
+  </a>
+  <div style="padding:20px 24px;">
+    ${badgeHtml}
+    <h2 style="margin:0 0 14px; font-size:19px; color:${t.text};">${safeAlt}</h2>
+    <a href="${safeOffer}" target="_blank" style="${btnStyle}">${safeBtn} &rarr;</a>
+  </div>
+</div>`;
+            } else if (idx.layout === 3) {
+                html = `<a href="${safeOffer}" target="_blank" style="text-decoration:none; color:inherit; display:block; max-width:560px; margin:0 auto;">
+  <div style="background:${t.bg}; border:1px solid ${t.border}; border-radius:12px; overflow:hidden; font-family:Arial,sans-serif; text-align:center;">
+    <div style="background:${t.accent}; color:${t.accentText}; padding:14px 20px; font-size:16px; font-weight:bold; letter-spacing:0.02em;">
+      ${safeAlt}
+    </div>
+    <img src="${safeImg}" alt="${safeAlt}" style="width:100%; height:auto; display:block; border:0;">
+    <div style="padding:20px 24px;">
+      ${badgeHtml}
+      <div style="margin-top:6px;"><span style="${btnStyle}">${safeBtn} &rarr;</span></div>
+    </div>
+  </div>
+</a>`;
+            } else if (idx.layout === 4) {
+                html = `<a href="${safeOffer}" target="_blank" style="text-decoration:none; color:inherit; display:block; max-width:560px; margin:0 auto;">
+  <div style="background:${t.bg}; border-top:4px solid ${t.accent}; border-left:1px solid ${t.border}; border-right:1px solid ${t.border}; border-bottom:1px solid ${t.border}; padding:22px; font-family:Arial,sans-serif; text-align:left;">
+    ${badgeHtml}
+    <h2 style="margin:0 0 12px; font-size:20px; color:${t.text};">${safeAlt}</h2>
+    <img src="${safeImg}" alt="${safeAlt}" style="width:100%; height:auto; display:block; border:0; border-radius:6px; margin-bottom:16px;">
+    <span style="${btnStyle}">${safeBtn} &rarr;</span>
+  </div>
+</a>`;
+            } else if (idx.layout === 5) {
+                html = `<a href="${safeOffer}" target="_blank" style="text-decoration:none; color:inherit; display:block; max-width:600px; margin:0 auto;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:${t.bg}; border:1px solid ${t.border}; border-radius:12px; overflow:hidden; font-family:Arial,sans-serif;">
+    <tr>
+      <td width="46%" valign="middle" style="padding:0;">
+        <img src="${safeImg}" alt="${safeAlt}" style="width:100%; height:auto; display:block; border:0;">
+      </td>
+      <td width="54%" valign="middle" style="padding:22px 24px; text-align:left;">
+        ${badgeHtml}
+        <h2 style="margin:0 0 10px; font-size:19px; line-height:1.3; color:${t.text};">${safeAlt}</h2>
+        <p style="margin:0 0 16px; font-size:13px; line-height:1.5; color:${t.muted};">Discover the latest update curated exclusively for you. Tap below to view full details.</p>
+        <span style="${btnStyle}">${safeBtn} &rarr;</span>
+      </td>
+    </tr>
+  </table>
+</a>`;
+            } else if (idx.layout === 6) {
+                html = `<a href="${safeOffer}" target="_blank" style="text-decoration:none; color:inherit; display:block; max-width:580px; margin:0 auto;">
+  <div style="background:${t.bg}; border:1px solid ${t.border}; border-radius:12px; overflow:hidden; font-family:Arial,sans-serif;">
+    <div style="padding:14px 22px; border-bottom:1px solid ${t.border}; display:flex; align-items:center; justify-content:space-between;">
+      <span style="font-size:12px; font-weight:bold; letter-spacing:0.08em; text-transform:uppercase; color:${t.accent};">FEATURED DISPATCH</span>
+      <span style="font-size:11px; color:${t.muted};">Weekly Edition</span>
+    </div>
+    <div style="padding:22px 24px 0;">
+      ${badgeHtml}
+      <h2 style="margin:0 0 12px; font-size:22px; line-height:1.25; color:${t.text};">${safeAlt}</h2>
+      <p style="margin:0 0 16px; font-size:14px; line-height:1.6; color:${t.muted};">Here is everything you need to know about our featured offer. Review the highlights below before it expires.</p>
+    </div>
+    <div style="padding:0 24px;">
+      <img src="${safeImg}" alt="${safeAlt}" style="width:100%; height:auto; display:block; border:0; border-radius:8px;">
+    </div>
+    <div style="padding:22px 24px; text-align:center;">
+      <span style="${btnStyle}">${safeBtn}</span>
+    </div>
+  </div>
+</a>`;
+            } else if (idx.layout === 7) {
+                html = `<a href="${safeOffer}" target="_blank" style="text-decoration:none; color:inherit; display:block; max-width:560px; margin:0 auto;">
+  <div style="background:${t.bg}; border:2px dashed ${t.accent}; border-radius:14px; overflow:hidden; font-family:Arial,sans-serif; text-align:center;">
+    <img src="${safeImg}" alt="${safeAlt}" style="width:100%; height:auto; display:block; border:0;">
+    <div style="padding:22px 24px;">
+      ${badgeHtml}
+      <h2 style="margin:0 0 10px; font-size:21px; color:${t.text};">${safeAlt}</h2>
+      <div style="display:inline-block; margin:8px 0 18px; padding:8px 18px; background:${t.badgeBg}; border:1px solid ${t.border}; border-radius:8px; font-family:'Courier New',monospace; font-size:13px; font-weight:bold; letter-spacing:0.12em; color:${t.badgeText};">
+        SPECIAL ACCESS &bull; CLICK TO CLAIM
+      </div><br>
+      <span style="${btnStyle}">${safeBtn} &rarr;</span>
+    </div>
+  </div>
+</a>`;
+            } else if (idx.layout === 8) {
+                html = `<a href="${safeOffer}" target="_blank" style="text-decoration:none; color:inherit; display:block; max-width:560px; margin:0 auto;">
+  <div style="background:${t.bg}; border:1px solid ${t.border}; border-radius:12px; overflow:hidden; font-family:Arial,sans-serif;">
+    <img src="${safeImg}" alt="${safeAlt}" style="width:100%; height:auto; display:block; border:0;">
+    <div style="padding:24px;">
+      ${badgeHtml}
+      <h2 style="margin:0 0 12px; font-size:20px; color:${t.text};">${safeAlt}</h2>
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-bottom:18px; font-size:13px; color:${t.muted}; line-height:1.5;">
+        <tr><td style="padding:4px 0;"><strong style="color:${t.accent};">&#10003;</strong>&nbsp;&nbsp;Instant access available today</td></tr>
+        <tr><td style="padding:4px 0;"><strong style="color:${t.accent};">&#10003;</strong>&nbsp;&nbsp;Verified &amp; secure checkout link</td></tr>
+        <tr><td style="padding:4px 0;"><strong style="color:${t.accent};">&#10003;</strong>&nbsp;&nbsp;Limited availability for subscribers</td></tr>
+      </table>
+      <div style="text-align:center;">
+        <span style="${btnStyle}">${safeBtn}</span>
+      </div>
+    </div>
+  </div>
+</a>`;
+            } else {
+                html = `<a href="${safeOffer}" target="_blank" style="text-decoration:none; color:inherit; display:block; max-width:580px; margin:0 auto;">
+  <div style="background:${t.bg}; border:1px solid ${t.border}; border-radius:14px; overflow:hidden; font-family:Arial,sans-serif; box-shadow:0 8px 24px rgba(15,23,42,0.06);">
+    <div style="background:${t.accent}; padding:18px 24px; color:${t.accentText}; text-align:left;">
+      <div style="font-size:10px; font-weight:bold; letter-spacing:0.12em; text-transform:uppercase; opacity:0.85; margin-bottom:4px;">${badgeText || 'EXECUTIVE UPDATE'}</div>
+      <h2 style="margin:0; font-size:20px; line-height:1.3; color:${t.accentText};">${safeAlt}</h2>
+    </div>
+    <div style="padding:18px 24px 0;">
+      <img src="${safeImg}" alt="${safeAlt}" style="width:100%; height:auto; display:block; border:0; border-radius:8px;">
+    </div>
+    <div style="padding:18px 24px 24px; text-align:left;">
+      <p style="margin:0 0 18px; font-size:14px; line-height:1.6; color:${t.muted};">We have prepared a personalized recommendation based on your preferences. Click below to review the full announcement.</p>
+      <span style="${btnStyle}">${safeBtn} &rarr;</span>
+    </div>
+  </div>
+</a>`;
+            }
+
+            html = html + unsubFooter;
+
+            document.getElementById('generated-code').value = html;
+            document.getElementById('live-preview').innerHTML = html;
+        }
+
+        function loadSample() {
+            document.getElementById('image-url').value = 'https://placehold.co/600x260/0f172a/10b981?text=Special+Offer+-+Click+Here';
+            document.getElementById('offer-url').value = 'https://example.com/product-offer';
+            document.getElementById('alt-text').value = 'Claim Your Exclusive 50% Off Deal';
+            document.getElementById('btn-text').value = 'Shop Now';
+            document.getElementById('unsub-url').value = 'https://example.com/unsubscribe?id={{uid}}';
+            generateTemplates();
+            showToast('Sample links & unsubscribe URL loaded!');
+        }
+
+        function copyCode() {
+            const ta = document.getElementById('generated-code');
+            ta.select();
+            try {
+                document.execCommand('copy');
+                showToast('HTML template copied to clipboard!');
+            } catch (e) {
+                showToast('Select the code and press Ctrl+C to copy.');
+            }
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-msg').textContent = msg;
+            toast.classList.remove('hidden');
+            setTimeout(() => toast.classList.add('hidden'), 2200);
+        }
+
+        function openEmailPreviewModal() {
+            const modal = document.getElementById('email-preview-modal');
+            const subjectEl = document.getElementById('ep-subject');
+            const canvasEl = document.getElementById('ep-canvas');
+            const altText = document.getElementById('alt-text')?.value.trim() || 'Limited-Time Offer';
+            const html = document.getElementById('generated-code')?.value || '';
+
+            if (subjectEl) subjectEl.textContent = altText;
+            if (canvasEl) canvasEl.innerHTML = html;
+            if (modal) modal.classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeEmailPreviewModal() {
+            document.getElementById('email-preview-modal')?.classList.add('hidden');
+        }
+
+        function setEmailPreviewWidth(mode) {
+            const canvas = document.getElementById('ep-canvas');
+            const desktopBtn = document.getElementById('ep-mode-desktop');
+            const mobileBtn = document.getElementById('ep-mode-mobile');
+            if (!canvas || !desktopBtn || !mobileBtn) return;
+
+            if (mode === 'mobile') {
+                canvas.classList.remove('max-w-[640px]');
+                canvas.classList.add('max-w-[375px]');
+                mobileBtn.className = 'px-2.5 py-1 rounded-md bg-white text-slate-900 transition-all';
+                desktopBtn.className = 'px-2.5 py-1 rounded-md text-slate-300 hover:text-white transition-all';
+            } else {
+                canvas.classList.remove('max-w-[375px]');
+                canvas.classList.add('max-w-[640px]');
+                desktopBtn.className = 'px-2.5 py-1 rounded-md bg-white text-slate-900 transition-all';
+                mobileBtn.className = 'px-2.5 py-1 rounded-md text-slate-300 hover:text-white transition-all';
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            updateDesignNumber();
+            generateTemplates();
+
+            document.getElementById('email-preview-modal')?.addEventListener('click', (e) => {
+                if (e.target.id === 'email-preview-modal') closeEmailPreviewModal();
+            });
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') closeEmailPreviewModal();
+            });
+        });
+    </script>
+</body>
+</html>
